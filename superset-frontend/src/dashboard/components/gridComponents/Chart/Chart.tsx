@@ -282,7 +282,7 @@ const Chart = (props: ChartProps) => {
       setHeight(height);
       setWidth(width);
     }, RESIZE_TIMEOUT),
-    [props.width, props.height],
+    [],
   );
 
   const ownColorScheme = chart?.form_data?.color_scheme as string | undefined;

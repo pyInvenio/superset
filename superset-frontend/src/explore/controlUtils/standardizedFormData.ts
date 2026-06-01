@@ -35,7 +35,6 @@ import { getFormDataFromControls } from './getFormDataFromControls';
 
 export const sharedMetricsKey = [
   'metric', // via sharedControls, scalar
-  'metrics', // via sharedControls, array
   'metric_2', // via sharedControls, scalar
   'size', // via sharedControls, scalar
   'x', // via sharedControls, scalar

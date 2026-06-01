@@ -118,7 +118,6 @@ export const getAllActiveFilters = ({
         : undefined) ??
       chartConfiguration?.[parseInt(filterId, 10)]?.crossFilters
         ?.chartsInScope ??
-      allSliceIds ??
       [];
     const filterType = nativeFilters?.[filterId]?.filterType;
     const targets = nativeFilters?.[filterId]?.targets;
