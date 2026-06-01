@@ -143,6 +143,8 @@ class AdhocMetricEditPopover extends PureComponent<
 
   dragStartHeight = 0;
 
+  private hasBeenSavedOrCancelled = false;
+
   constructor(props: AdhocMetricEditPopoverProps) {
     super(props);
     this.onSave = this.onSave.bind(this);
@@ -196,6 +198,31 @@ class AdhocMetricEditPopover extends PureComponent<
   componentWillUnmount() {
     document.removeEventListener('mouseup', this.onMouseUp);
     document.removeEventListener('mousemove', this.onMouseMove);
+
+    // Auto-save pending metric edits when the popover is destroyed externally
+    // (e.g., by a viz-type switch) without an explicit save or cancel action.
+    if (!this.hasBeenSavedOrCancelled) {
+      const { adhocMetric, savedMetric } = this.state;
+      const propsAdhocMetric = this.props.adhocMetric;
+      const propsSavedMetric = this.props.savedMetric;
+
+      const metricChanged = !adhocMetric.equals(propsAdhocMetric);
+      const savedMetricChanged =
+        savedMetric?.metric_name !== propsSavedMetric?.metric_name &&
+        !(savedMetric?.metric_name === undefined &&
+          propsSavedMetric?.metric_name === undefined);
+
+      if (metricChanged || savedMetricChanged) {
+        const metric = savedMetric?.metric_name ? savedMetric : adhocMetric;
+        const oldMetric = propsSavedMetric?.metric_name
+          ? propsSavedMetric
+          : propsAdhocMetric;
+        this.props.onChange(
+          { ...metric } as Metric,
+          oldMetric as Metric,
+        );
+      }
+    }
   }
 
   getDefaultTab() {
@@ -215,6 +242,7 @@ class AdhocMetricEditPopover extends PureComponent<
   }
 
   onSave() {
+    this.hasBeenSavedOrCancelled = true;
     const { adhocMetric, savedMetric } = this.state;
 
     const metric = savedMetric?.metric_name ? savedMetric : adhocMetric;
@@ -231,6 +259,7 @@ class AdhocMetricEditPopover extends PureComponent<
   }
 
   onResetStateAndClose() {
+    this.hasBeenSavedOrCancelled = true;
     this.setState(
       {
         adhocMetric: this.props.adhocMetric,

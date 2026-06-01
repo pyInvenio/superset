@@ -454,3 +454,56 @@ test('Should filter columns by column_name and verbose_name in Simple tab', asyn
   expect(within(dropdown).queryByText('Order Amount')).not.toBeInTheDocument();
   expect(within(dropdown).queryByText('Product Title')).not.toBeInTheDocument();
 });
+
+test('Should auto-save pending metric edits on unmount (e.g. viz-type switch)', async () => {
+  const props = createProps();
+  const { unmount } = render(<AdhocMetricEditPopover {...props} />, {
+    useRedux: true,
+    initialState: { explore: {} },
+  });
+
+  // Select a different saved metric without clicking Save
+  userEvent.click(
+    screen.getByRole('combobox', { name: 'Select saved metrics' }),
+  );
+  await selectOption('sum');
+
+  expect(props.onChange).not.toHaveBeenCalled();
+
+  // Unmount the component (simulates viz-type switch destroying the popover)
+  unmount();
+
+  // onChange should have been called to preserve the pending edit
+  expect(props.onChange).toHaveBeenCalledTimes(1);
+});
+
+test('Should not auto-save on unmount after explicit Close', () => {
+  const props = createProps();
+  const { unmount } = render(<AdhocMetricEditPopover {...props} />, {
+    useRedux: true,
+    initialState: { explore: {} },
+  });
+
+  // Click Close (cancel) first
+  userEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+  // Then unmount
+  unmount();
+
+  // onChange should NOT have been called
+  expect(props.onChange).not.toHaveBeenCalled();
+});
+
+test('Should not auto-save on unmount when no changes were made', () => {
+  const props = createProps();
+  const { unmount } = render(<AdhocMetricEditPopover {...props} />, {
+    useRedux: true,
+    initialState: { explore: {} },
+  });
+
+  // Unmount without making any changes
+  unmount();
+
+  // onChange should NOT have been called
+  expect(props.onChange).not.toHaveBeenCalled();
+});
